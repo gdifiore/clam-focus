@@ -1,0 +1,62 @@
+.TH CLAM-FOCUS 1 "December 2026" "clam-focus" "User Commands"
+.SH NAME
+clam\-focus, clam\-focus.sh \- scan common Linux malware locations and running executable files with ClamAV
+.SH SYNOPSIS
+.B clam\-focus
+.RB [ \-\-list " | " \-\-processes\-only ]
+.SH DESCRIPTION
+Run as your normal user from any directory.
+With no options,
+.B clam\-focus
+uses
+.BR clamscan (1)
+to scan the targets below.
+It reports detections and a summary without deleting files, quarantining them,
+or stopping processes.
+.SH OPTIONS
+.TP
+.B \-\-list
+Print the current targets in shell-quoted form and exit without scanning.
+.TP
+.B \-\-processes\-only
+Scan only the executable files of accessible running processes.
+.SH TARGETS
+.IP \(bu 2
+Downloads, Desktop, Applications, local commands, shell startup files,
+desktop launchers, autostart entries and user systemd units.
+.IP \(bu
+Temporary and runtime directories including
+.IR /tmp ,
+.IR /var/tmp ,
+.I /dev/shm
+and the user's directory under
+.IR /run/user .
+.IP \(bu
+Local system commands, cron jobs, systemd units and selected startup files.
+.IP \(bu
+Readable
+.I /proc/PID/exe
+entries, once per device and inode.
+.SH LIMITATIONS
+The process check reads executable files, not live process memory.
+For an interpreted program the executable may be the interpreter.
+Processes can exit during the scan.
+The skipped process count goes to standard error.
+.PP
+The scan skips symbolic links during directory traversal and stays on
+each target's filesystem.
+Permissions and ClamAV scan limits can restrict coverage.
+.SH EXIT STATUS
+.TP
+.B 0
+No detections reported, or the target list was printed successfully.
+.TP
+.B 1
+ClamAV reported a detection.
+.TP
+.B 2
+Scan error, invalid option or no targets.
+.SH SEE ALSO
+.BR clamscan (1),
+.BR freshclam (1),
+.BR proc_pid_exe (5)
