@@ -13,6 +13,28 @@ uses
 to scan the targets below.
 It reports detections and a summary without deleting files, quarantining them,
 or stopping processes.
+.SH REQUIREMENTS
+Scanning requires Linux with /proc, Bash 4 or newer, GNU coreutils,
+and ClamAV with a local signature database.
+The script looks for
+.B clamscan
+in /usr/bin or /bin.
+The clamd daemon is optional.
+.SH SIGNATURE UPDATES
+Use FreshClam to keep signatures current.
+On Debian or Ubuntu with systemd, install the clamav and clamav\-freshclam
+packages and run the following commands unless another updater is configured.
+.PP
+.nf
+sudo systemctl enable \-\-now clamav\-freshclam.service
+systemctl is\-enabled clamav\-freshclam.service
+systemctl is\-active clamav\-freshclam.service
+.fi
+.PP
+Expect enabled and active.
+After the first download, check the database version and date with
+.BR "clamscan \-\-version" .
+FreshClam updates signatures without scheduling scans.
 .SH OPTIONS
 .TP
 .B \-\-list

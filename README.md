@@ -2,9 +2,36 @@
 
 Run a targeted, report-only ClamAV scan on Linux. Preview the targets first, scan them all, or check just the executable files behind running processes.
 
-## Install
+## Requirements
 
-You need Bash 4 or newer, GNU coreutils, GNU Make, and ClamAV with a current signature database. The script looks for `clamscan` in `/usr/bin` or `/bin`. Install `man` to read the manual.
+**ClamAV is required for scans.** `clam-focus` runs `clamscan` and uses its local signature database. It does not bundle ClamAV or update the database itself.
+
+- **To scan** you need Linux with `/proc`, Bash 4+, GNU coreutils and `clamscan` in `/usr/bin` or `/bin`. The `clamd` daemon is optional.
+- **To keep signatures current** we recommend [FreshClam](https://docs.clamav.net/manual/Usage/SignatureManagement.html), ClamAV’s database updater.
+- **To install from GitHub** you need Git and GNU Make. Install `man` to read the manual.
+
+## Set up ClamAV on Debian or Ubuntu
+
+```sh
+sudo apt update
+sudo apt install clamav clamav-freshclam bash coreutils git make man-db
+```
+
+### Enable automatic signature updates
+
+On systems using systemd, start FreshClam now and enable it at boot. Skip this step if another updater already manages your signatures. This service updates the database only. It does not schedule scans.
+
+```sh
+sudo systemctl enable --now clamav-freshclam.service
+systemctl is-enabled clamav-freshclam.service
+systemctl is-active clamav-freshclam.service
+```
+
+Look for `enabled` and `active`. Allow time for the first download, then run `clamscan --version`. Check that the output includes a database version and date alongside the engine version. If the database is missing or stale, check `sudo journalctl -u clamav-freshclam.service -n 50 --no-pager` and `/var/log/clamav/freshclam.log` if present.
+
+Other distributions may use different package or service names. Use your distribution’s updater or run `sudo freshclam` manually when no updater is running. Keep signatures current after the first download.
+
+## Install clam-focus
 
 ```sh
 git clone https://github.com/gdifiore/clam-focus.git
